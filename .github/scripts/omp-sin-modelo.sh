@@ -14,10 +14,10 @@ if version=$(omp --version 2>&1); then ok "omp --version: $version"; else roto "
 if omp --help > "$TMP/ayuda.txt" 2>&1; then ok "omp --help"; else roto "omp --help" "11" "$(error_de "$TMP/ayuda.txt")"; fi
 
 # omp -p --tools … se niega a arrancar si nombras una herramienta que no existe. Se comprueba cada lista
-# del curso y que queden activas exactamente esas.
+# del curso y que queden activas exactamente esas (report_issue lo añade omp siempre).
 while IFS='|' read -r comando video lista; do
   rpc herramientas "$RAIZ/tienda" "$ESTADO" omp --mode rpc --no-session "${MODELO[@]}" --tools "$lista"
-  activas=$(respuesta estado | jq -r '.data.dumpTools // [] | map(.name) | sort | join(",")')
+  activas=$(respuesta estado | jq -r '.data.dumpTools // [] | map(.name) | map(select(. != "report_issue")) | sort | join(",")')
   pedidas=$(tr ',' '\n' <<< "$lista" | sort | paste -sd, -)
   if [ "$rc" != 0 ]; then roto "$comando" "$video" "omp no arranca con --tools $lista: $(error_de "$er")"
   elif [ "$activas" != "$pedidas" ]; then roto "$comando" "$video" "con --tools $lista quedan activas: $activas"
